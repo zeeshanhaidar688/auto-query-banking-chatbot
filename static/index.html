@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Bank Loan Query Assistant</title>
+
+  <style>
+    :root {
+      --navy-950: #071a2b;
+      --navy-900: #0b253f;
+      --navy-800: #12395d;
+      --blue-700: #155a92;
+      --blue-600: #1d6faf;
+      --blue-100: #e8f2fb;
+      --green-700: #087a55;
+      --green-100: #e6f6ef;
+      --amber-700: #9a5b08;
+      --amber-100: #fff4d8;
+      --red-700: #a63333;
+      --red-100: #fdeaea;
+      --slate-900: #172333;
+      --slate-700: #46566a;
+      --slate-600: #607085;
+      --slate-300: #cad5e0;
+      --slate-200: #dfe7ee;
+      --slate-100: #edf2f6;
+      --slate-50: #f6f8fa;
+      --white: #ffffff;
+      --shadow: 0 18px 50px rgba(7, 26, 43, 0.13);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+      color: var(--slate-900);
+      background:
+        radial-gradient(circle at top left, rgba(29, 111, 175, 0.10), transparent 32%),
+        linear-gradient(145deg, #eef3f7 0%, #f8fafc 50%, #eaf0f5 100%);
+    }
+
+    button,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page-shell {
+      min-height: 100%;
+      padding: 22px;
+      display: grid;
+      place-items: center;
+    }
+
+    .assistant-app {
+      width: min(1080px, 100%);
+      height: min(820px, calc(100vh - 44px));
+      min-height: 620px;
+      display: grid;
+      grid-template-rows: auto auto auto 1fr auto;
+      overflow: hidden;
+      background: var(--white);
+      border: 1px solid rgba(18, 57, 93, 0.14);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .app-header {
+      min-height: 96px;
+      padding: 20px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--white);
+      background:
+        linear-gradient(120deg, rgba(255, 255, 255, 0.05), transparent 50%),
+        linear-gradient(135deg, var(--navy-950), var(--navy-800));
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 48px;
+      height: 48px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 13px;
+      color: var(--white);
+      background: rgba(255, 255, 255, 0.10);
+    }
+
+    .brand-mark svg {
+      width: 27px;
+      height: 27px;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-copy h1 {
+      margin: 0;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-copy p {
+      margin: 5px 0 0;
+      color: #c7daea;
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 0 0 auto;
+    }
+
+    .service-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.17);
+      border-radius: 999px;
+      color: #dceaf4;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #42d59c;
+      box-shadow: 0 0 0 4px rgba(66, 213, 156, 0.13);
+    }
+
+    .clear-button {
+      padding: 8px 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      color: var(--white);
+      background: transparent;
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .clear-button:hover {
+      border-color: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .clear-button:focus-visible,
+    .suggestion-button:focus-visible,
+    .send-button:focus-visible,
+    .query-input:focus-visible {
+      outline: 3px solid rgba(29, 111, 175, 0.25);
+      outline-offset: 2px;
+    }
+
+    .security-notice {
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--amber-700);
+      background: var(--amber-100);
+      border-bottom: 1px solid #f0dca9;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .security-notice svg {
+      width: 16px;
+      height: 16px;
+      flex: 0 0 auto;
+    }
+
+    .suggestions-panel {
+      padding: 14px 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow-x: auto;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      scrollbar-width: thin;
+    }
+
+    .suggestions-label {
+      color: var(--slate-600);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .suggestion-button {
+      padding: 8px 12px;
+      flex: 0 0 auto;
+      border: 1px solid var(--slate-300);
+      border-radius: 999px;
+      color: var(--navy-800);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      transition: border-color 160ms ease, background 160ms ease, transform 160ms ease;
+    }
+
+    .suggestion-button:hover:not(:disabled) {
+      border-color: var(--blue-600);
+      background: var(--blue-100);
+      transform: translateY(-1px);
+    }
+
+    .suggestion-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .messages {
+      overflow-y: auto;
+      padding: 26px clamp(18px, 4vw, 42px) 34px;
+      scroll-behavior: smooth;
+      background:
+        linear-gradient(rgba(246, 248, 250, 0.84), rgba(246, 248, 250, 0.84)),
+        repeating-linear-gradient(
+          0deg,
+          transparent,
+          transparent 31px,
+          rgba(18, 57, 93, 0.025) 32px
+        );
+    }
+
+    .message-row {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      margin: 0 0 18px;
+      animation: message-in 180ms ease-out;
+    }
+
+    .message-row.user {
+      justify-content: flex-end;
+    }
+
+    .message-avatar {
+      width: 32px;
+      height: 32px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      border-radius: 9px;
+      color: var(--white);
+      background: var(--navy-800);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .message-content {
+      max-width: min(720px, 78%);
+    }
+
+    .message-sender {
+      margin: 0 0 5px 3px;
+      color: var(--slate-600);
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .message-row.user .message-sender {
+      margin-right: 3px;
+      text-align: right;
+    }
+
+    .message-bubble {
+      padding: 13px 16px;
+      border: 1px solid var(--slate-200);
+      border-radius: 4px 15px 15px 15px;
+      color: var(--slate-900);
+      background: var(--white);
+      box-shadow: 0 4px 14px rgba(7, 26, 43, 0.05);
+      font-size: 0.94rem;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .message-row.user .message-bubble {
+      border-color: var(--blue-700);
+      border-radius: 15px 4px 15px 15px;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--blue-700), var(--navy-800));
+    }
+
+    .message-row.error .message-bubble {
+      color: var(--red-700);
+      background: var(--red-100);
+      border-color: #f4caca;
+    }
+
+    .typing-bubble {
+      min-width: 70px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .typing-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--slate-600);
+      animation: typing 1.2s infinite ease-in-out;
+    }
+
+    .typing-dot:nth-child(2) {
+      animation-delay: 140ms;
+    }
+
+    .typing-dot:nth-child(3) {
+      animation-delay: 280ms;
+    }
+
+    .composer {
+      padding: 16px 22px 14px;
+      background: var(--white);
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .query-form {
+      display: flex;
+      align-items: flex-end;
+      gap: 11px;
+    }
+
+    .input-wrapper {
+      flex: 1;
+      min-width: 0;
+      position: relative;
+    }
+
+    .query-input {
+      width: 100%;
+      min-height: 48px;
+      max-height: 132px;
+      padding: 12px 14px;
+      display: block;
+      resize: none;
+      overflow-y: auto;
+      border: 1px solid var(--slate-300);
+      border-radius: 11px;
+      color: var(--slate-900);
+      background: var(--white);
+      line-height: 1.45;
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .query-input::placeholder {
+      color: #8795a6;
+    }
+
+    .query-input:focus {
+      border-color: var(--blue-600);
+      box-shadow: 0 0 0 4px rgba(29, 111, 175, 0.10);
+      outline: none;
+    }
+
+    .query-input:disabled {
+      color: var(--slate-600);
+      background: var(--slate-100);
+      cursor: not-allowed;
+    }
+
+    .send-button {
+      min-width: 106px;
+      min-height: 48px;
+      padding: 11px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 0;
+      border-radius: 11px;
+      color: var(--white);
+      background: linear-gradient(135deg, var(--blue-600), var(--navy-800));
+      box-shadow: 0 7px 18px rgba(21, 90, 146, 0.20);
+      cursor: pointer;
+      font-weight: 700;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    }
+
+    .send-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 9px 22px rgba(21, 90, 146, 0.27);
+    }
+
+    .send-button:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .send-button svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .composer-note {
+      margin: 8px 2px 0;
+      color: var(--slate-600);
+      font-size: 0.72rem;
+      line-height: 1.4;
+      text-align: center;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @keyframes message-in {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes typing {
+      0%, 60%, 100% {
+        opacity: 0.35;
+        transform: translateY(0);
+      }
+      30% {
+        opacity: 1;
+        transform: translateY(-3px);
+      }
+    }
+
+    @media (max-width: 700px) {
+      .page-shell {
+        padding: 0;
+      }
+
+      .assistant-app {
+        height: 100vh;
+        min-height: 540px;
+        border: 0;
+        border-radius: 0;
+      }
+
+      .app-header {
+        min-height: 88px;
+        padding: 17px 16px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+      }
+
+      .brand-copy p,
+      .service-status {
+        display: none;
+      }
+
+      .clear-button {
+        padding: 8px 9px;
+        font-size: 0.78rem;
+      }
+
+      .security-notice {
+        padding: 9px 14px;
+      }
+
+      .suggestions-panel {
+        padding: 12px 14px;
+      }
+
+      .suggestions-label {
+        display: none;
+      }
+
+      .messages {
+        padding: 20px 14px 28px;
+      }
+
+      .message-content {
+        max-width: 86%;
+      }
+
+      .message-avatar {
+        width: 29px;
+        height: 29px;
+      }
+
+      .composer {
+        padding: 12px 12px 10px;
+      }
+
+      .send-button {
+        min-width: 50px;
+        width: 50px;
+        padding: 0;
+      }
+
+      .send-label {
+        display: none;
+      }
+
+      .composer-note {
+        font-size: 0.67rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <main class="assistant-app" aria-labelledby="pageTitle">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 10.5 12 4l9 6.5"></path>
+              <path d="M5 9.5V20h14V9.5"></path>
+              <path d="M9 20v-6h6v6"></path>
+              <path d="M8 11h8"></path>
+            </svg>
+          </div>
+
+          <div class="brand-copy">
+            <h1 id="pageTitle">Bank Loan Query Assistant</h1>
+            <p>Secure, read-only access to approved loan information</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <div class="service-status" title="Local assistant service">
+            <span class="status-dot" aria-hidden="true"></span>
+            Local NLP service
+          </div>
+
+          <button id="clearButton" class="clear-button" type="button">
+            Clear chat
+          </button>
+        </div>
+      </header>
+
+      <div class="security-notice" role="note">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M12 3 4.5 6v5.5c0 4.7 3 8.2 7.5 9.5 4.5-1.3 7.5-4.8 7.5-9.5V6L12 3Z"></path>
+          <path d="m9 12 2 2 4-4"></path>
+        </svg>
+        Internal testing only. Use authorized record identifiers and do not enter passwords.
+      </div>
+
+      <section class="suggestions-panel" aria-label="Suggested questions">
+        <span class="suggestions-label">Try asking</span>
+
+        <button
+          class="suggestion-button"
+          type="button"
+          data-query="What is the current status of loan 132581?"
+        >
+          Loan status
+        </button>
+
+        <button
+          class="suggestion-button"
+          type="button"
+          data-query="Where is application 132581 currently?"
+        >
+          Processing stage
+        </button>
+
+        <button
+          class="suggestion-button"
+          type="button"
+          data-query="Please list the loans belonging to customer 112394."
+        >
+          Customer loans
+        </button>
+
+        <button
+          class="suggestion-button"
+          type="button"
+          data-query="What are the details of the KDEL product?"
+        >
+          Product details
+        </button>
+      </section>
+
+      <section
+        id="messages"
+        class="messages"
+        aria-label="Chat conversation"
+        aria-live="polite"
+      ></section>
+
+      <footer class="composer">
+        <form id="queryForm" class="query-form">
+          <div class="input-wrapper">
+            <label class="visually-hidden" for="queryInput">
+              Ask a loan information question
+            </label>
+
+            <textarea
+              id="queryInput"
+              class="query-input"
+              name="query"
+              rows="1"
+              maxlength="500"
+              autocomplete="off"
+              spellcheck="true"
+              placeholder="Ask about a loan, customer, stage, status, or product..."
+              required
+            ></textarea>
+          </div>
+
+          <button id="sendButton" class="send-button" type="submit">
+            <span class="send-label">Send</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m22 2-7 20-4-9-9-4 20-7Z"></path>
+              <path d="M22 2 11 13"></path>
+            </svg>
+          </button>
+        </form>
+
+        <p class="composer-note">
+          Press Enter to send and Shift+Enter for a new line. Responses use verified, read-only database records.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const API_ENDPOINT = "/api/v1/query";
+    const WELCOME_MESSAGE =
+      "Welcome. Ask a question in plain English about a loan application, customer record, processing stage, status, or loan product.";
+
+    const form = document.getElementById("queryForm");
+    const input = document.getElementById("queryInput");
+    const sendButton = document.getElementById("sendButton");
+    const clearButton = document.getElementById("clearButton");
+    const messages = document.getElementById("messages");
+    const suggestionButtons = Array.from(
+      document.querySelectorAll(".suggestion-button")
+    );
+
+    let requestInProgress = false;
+
+    function scrollToLatest() {
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function addMessage(role, text, options = {}) {
+      const row = document.createElement("article");
+      row.className = `message-row ${role}`;
+
+      if (options.isError) {
+        row.classList.add("error");
+      }
+
+      const content = document.createElement("div");
+      content.className = "message-content";
+
+      const sender = document.createElement("div");
+      sender.className = "message-sender";
+      sender.textContent = role === "user" ? "Loan Officer" : "Assistant";
+
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble";
+      bubble.textContent = text;
+
+      content.appendChild(sender);
+      content.appendChild(bubble);
+
+      if (role === "assistant") {
+        const avatar = document.createElement("div");
+        avatar.className = "message-avatar";
+        avatar.setAttribute("aria-hidden", "true");
+        avatar.textContent = "AI";
+        row.appendChild(avatar);
+      }
+
+      row.appendChild(content);
+      messages.appendChild(row);
+      scrollToLatest();
+
+      return row;
+    }
+
+    function addTypingIndicator() {
+      const row = document.createElement("article");
+      row.className = "message-row assistant";
+      row.id = "typingIndicator";
+      row.setAttribute("aria-label", "Assistant is preparing a response");
+
+      const avatar = document.createElement("div");
+      avatar.className = "message-avatar";
+      avatar.setAttribute("aria-hidden", "true");
+      avatar.textContent = "AI";
+
+      const content = document.createElement("div");
+      content.className = "message-content";
+
+      const sender = document.createElement("div");
+      sender.className = "message-sender";
+      sender.textContent = "Assistant";
+
+      const bubble = document.createElement("div");
+      bubble.className = "message-bubble typing-bubble";
+
+      for (let index = 0; index < 3; index += 1) {
+        const dot = document.createElement("span");
+        dot.className = "typing-dot";
+        dot.setAttribute("aria-hidden", "true");
+        bubble.appendChild(dot);
+      }
+
+      content.appendChild(sender);
+      content.appendChild(bubble);
+      row.appendChild(avatar);
+      row.appendChild(content);
+      messages.appendChild(row);
+      scrollToLatest();
+
+      return row;
+    }
+
+    function removeTypingIndicator() {
+      document.getElementById("typingIndicator")?.remove();
+    }
+
+    function setBusy(isBusy) {
+      requestInProgress = isBusy;
+      input.disabled = isBusy;
+      sendButton.disabled = isBusy;
+      clearButton.disabled = isBusy;
+
+      suggestionButtons.forEach((button) => {
+        button.disabled = isBusy;
+      });
+
+      sendButton.querySelector(".send-label").textContent =
+        isBusy ? "Searching" : "Send";
+    }
+
+    function resizeInput() {
+      input.style.height = "auto";
+      input.style.height = `${Math.min(input.scrollHeight, 132)}px`;
+    }
+
+    function resetConversation() {
+      messages.replaceChildren();
+      addMessage("assistant", WELCOME_MESSAGE);
+      input.value = "";
+      resizeInput();
+      input.focus();
+    }
+
+    async function submitQuery(query) {
+      const normalizedQuery = query.trim();
+
+      if (!normalizedQuery || requestInProgress) {
+        return;
+      }
+
+      addMessage("user", normalizedQuery);
+      setBusy(true);
+      addTypingIndicator();
+
+      try {
+        const response = await fetch(API_ENDPOINT, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "text/plain"
+          },
+          body: JSON.stringify({ query: normalizedQuery })
+        });
+
+        const answer = (await response.text()).trim();
+
+        removeTypingIndicator();
+
+        if (!response.ok) {
+          throw new Error(
+            answer || "The request could not be completed."
+          );
+        }
+
+        addMessage(
+          "assistant",
+          answer || "No answer was returned for this request."
+        );
+      } catch (error) {
+        removeTypingIndicator();
+
+        const message =
+          error instanceof Error
+            ? error.message
+            : "The assistant service is currently unavailable.";
+
+        addMessage(
+          "assistant",
+          `Unable to process the request: ${message}`,
+          { isError: true }
+        );
+      } finally {
+        setBusy(false);
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const query = input.value;
+
+      if (!query.trim()) {
+        input.focus();
+        return;
+      }
+
+      input.value = "";
+      resizeInput();
+      await submitQuery(query);
+    });
+
+    input.addEventListener("input", resizeInput);
+
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        form.requestSubmit();
+      }
+    });
+
+    suggestionButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        submitQuery(button.dataset.query || "");
+      });
+    });
+
+    clearButton.addEventListener("click", resetConversation);
+
+    resetConversation();
+  </script>
+</body>
+</html>
